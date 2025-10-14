@@ -18,53 +18,83 @@ pipeline {
     }
     stages {
         stage('read the version'){
-            steps{
-                script{
-                    def packageJson = readJSON file: 'package.json'
-                    appVersion = packageJson.version
-                    echo "application version: $appVersion"
-                }
-            }
         }
-        stage('Install Dependencies') {
-            steps {
-               sh """
-                npm install
-                ls -ltr
-                echo "application version: $appVersion"
-               """
-            }
-        }
-        stage('Build'){
+        stage(init){
             steps{
                 sh """
-                zip -q -r backend-${appVersion}.zip * -x Jenkinsfile -x backend-${appVersion}.zip
-                ls -ltr
+                    cd terraform
+                    terraform init
                 """
             }
         }
-        stage('Docker build'){
+        stage(plan){
             steps{
                 sh """
-                    aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${account_id}.dkr.ecr.${region}.amazonaws.com
-
-                    docker build -t ${account_id}.dkr.ecr.${region}.amazonaws.com/expense-backend:${appVersion} .
-
-                    docker push ${account_id}.dkr.ecr.${region}.amazonaws.com/expense-backend:${appVersion}
+                    pwd
+                    cd terraform
+                    terraform plan -ver="app_version=${params.appVersion}
+                """
+            }
+        }
+        stage(delpo){
+            steps{
+                sh """
+                    cd terraform
+                    terraform apply -auto-approve
                 """
             }
         }
 
-        stage('Deploy'){
-            steps{
-                sh """
-                    aws eks update-kubeconfig --region us-east-1 --name expense-dev
-                    cd helm
-                    sed -i 's/IMAGE_VERSION/${appVersion}/g' values.yaml
-                    helm upgrade backend .
-                """
-            }
+
         }
+
+        //     steps{
+        //         script{
+        //             def packageJson = readJSON file: 'package.json'
+        //             appVersion = packageJson.version
+        //             echo "application version: $appVersion"
+        //         }
+        //     }
+        // }
+        // stage('Install Dependencies') {
+        //     steps {
+        //        sh """
+        //         npm install
+        //         ls -ltr
+        //         echo "application version: $appVersion"
+        //        """
+        //     }
+        // }
+        // stage('Build'){
+        //     steps{
+        //         sh """
+        //         zip -q -r backend-${appVersion}.zip * -x Jenkinsfile -x backend-${appVersion}.zip
+        //         ls -ltr
+        //         """
+        //     }
+        // }
+        // stage('Docker build'){
+        //     steps{
+        //         sh """
+        //             aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${account_id}.dkr.ecr.${region}.amazonaws.com
+
+        //             docker build -t ${account_id}.dkr.ecr.${region}.amazonaws.com/expense-backend:${appVersion} .
+
+        //             docker push ${account_id}.dkr.ecr.${region}.amazonaws.com/expense-backend:${appVersion}
+        //         """
+        //     }
+        // }
+
+        // stage('Deploy'){
+        //     steps{
+        //         sh """
+        //             aws eks update-kubeconfig --region us-east-1 --name expense-dev
+        //             cd helm
+        //             sed -i 's/IMAGE_VERSION/${appVersion}/g' values.yaml
+        //             helm upgrade backend .
+        //         """
+        //     }
+        // }
         
         /* stage('Sonar Scan'){
             environment {
@@ -87,7 +117,7 @@ pipeline {
             }
         } */
 
-        /* stage('Nexus Artifact Upload'){
+        stage('Nexus Artifact Upload'){
             steps{
                 script{
                     nexusArtifactUploader(
@@ -107,8 +137,8 @@ pipeline {
                     )
                 }
             }
-        } */
-        /* stage('Deploy'){
+        } 
+         stage('Deploy'){
             when{
                 expression{
                     params.deploy
@@ -122,7 +152,7 @@ pipeline {
                     build job: 'backend-deploy', parameters: params, wait: false
                 }
             }
-        } */
+        } 
     }
     post { 
         always { 
