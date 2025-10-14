@@ -36,7 +36,7 @@ pipeline {
                 """
             }
         }
-        stage(delpo){
+        stage(delpoy){
             steps{
                 sh """
                     cd terraform
@@ -56,15 +56,15 @@ pipeline {
         //         }
         //     }
         // }
-        // stage('Install Dependencies') {
-        //     steps {
-        //        sh """
-        //         npm install
-        //         ls -ltr
-        //         echo "application version: $appVersion"
-        //        """
-        //     }
-        // }
+        stage('Install Dependencies') {
+            steps {
+               sh """
+                npm install
+                ls -ltr
+                echo "application version: $appVersion"
+               """
+            }
+        }
         // stage('Build'){
         //     steps{
         //         sh """
