@@ -19,42 +19,14 @@ pipeline {
     stages {
         stage('read the version'){
         }
-        stage(init){
-            steps{
-                sh """
-                    cd terraform
-                    terraform init
-                """
+        steps{
+            script{
+                def packageJson = readJSON file: 'package.json'
+                appVersion = packageJson.version
+                echo "application version: $appVersion"
+                }
             }
         }
-        stage(plan){
-            steps{
-                sh """
-                    pwd
-                    cd terraform
-                    terraform plan -ver="app_version=${params.appVersion}
-                """
-            }
-        }
-        stage(delpoy){
-            steps{
-                sh """
-                    cd terraform
-                    terraform apply -auto-approve
-                """
-            }
-        }
-
-        }
-
-        //     steps{
-        //         script{
-        //             def packageJson = readJSON file: 'package.json'
-        //             appVersion = packageJson.version
-        //             echo "application version: $appVersion"
-        //         }
-        //     }
-        // }
         stage('Install Dependencies') {
             steps {
                sh """
@@ -64,14 +36,14 @@ pipeline {
                """
             }
         }
-        // stage('Build'){
-        //     steps{
-        //         sh """
-        //         zip -q -r backend-${appVersion}.zip * -x Jenkinsfile -x backend-${appVersion}.zip
-        //         ls -ltr
-        //         """
-        //     }
-        // }
+        stage('Build'){
+            steps{
+                sh """
+                zip -q -r backend-${appVersion}.zip * -x Jenkinsfile -x backend-${appVersion}.zip
+                ls -ltr
+                """
+            }
+        }
         // stage('Docker build'){
         //     steps{
         //         sh """
