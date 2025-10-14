@@ -12,9 +12,9 @@ pipeline {
     }
     environment{
         def appVersion = '' //variable declaration
-        nexusUrl = 'nexus.daws78s.online:8081'
+        nexusUrl = 'nexus.akhila.site:8081'
         region = "us-east-1"
-        account_id = "315069654700"
+        account_id = "257394468365"
     }
     stages {
         stage('read the version'){
